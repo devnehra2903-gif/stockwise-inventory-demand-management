@@ -1,0 +1,30 @@
+STOCKWISE SMOKE CHECKLIST
+
+Start and bundled dataset
+1. Run run_windows.bat or `python app.py`.
+2. Open http://127.0.0.1:5000 and confirm the real-data source banner and dashboard load.
+3. Open /health and confirm JSON reports status=ok and database=ok.
+4. On a fresh database, confirm 60 imported products and historical transactions dated 2010-12-01 through 2011-12-09; no API key is requested.
+5. Confirm imported stock appears as Unknown and sales are disabled until an opening quantity is recorded.
+
+Catalog and suppliers
+6. Add a supplier, then add a product with separate cost and sale prices and opening stock.
+7. Search for the SKU; edit its details; export the active catalog to CSV.
+8. Archive a product and verify its historic sales and stock movements remain available.
+
+Sales and stock
+9. Record an opening IN movement for an imported SKU, then record a sale within available stock; confirm stock decreases and the transaction appears.
+10. Try to sell more than available stock; confirm it is rejected without changing stock.
+11. Record a manual IN movement, then an OUT movement; confirm the ledger and on-hand quantity.
+12. Try to issue more than current stock; confirm it is rejected.
+
+Purchasing and analytics
+13. Create a purchase order, receive it once, and verify stock and movement history update.
+14. Try to receive the same order again; confirm no duplicate stock is added.
+15. Open Demand Forecast and verify the selected method and holdout MAE render; order quantities are withheld while current stock is unknown.
+16. Verify items with short histories use the weighted moving-average fallback and sufficiently long histories use the holdout-validated ML model when it is competitive.
+17. Select a date range in Reports and verify GBP totals and charts update.
+18. Open /api/summary and confirm unknown stock is returned as null, not zero.
+
+DATA NOTE
+The bundled real sales data is a derived sample from UCI Online Retail, covering one UK retailer's historical transactions; see `data/README.txt` for license and attribution. It does not contain current inventory or supplier data. Replace it with authorized STR data and verify stock/cost before using operational forecasts.

@@ -1,0 +1,18 @@
+SUMMER TRAINING PROJECT PROPOSAL
+
+Title: Smart Inventory and Demand Management System
+
+Problem Statement:
+Small retail businesses often maintain stock records manually, making it difficult to identify low-stock items, reconcile sales with available inventory, and plan replenishment. This project centralizes inventory operations and uses recent transaction history to estimate demand.
+
+Proposed Solution:
+A local web application with product and supplier management, sales entry, stock movement logging, purchase orders, low-stock alerts, demand estimates, CSV export, and reporting dashboards.
+
+Technical Contribution:
+The application combines inventory control with a transparent moving-average demand baseline and lead-time-based reorder recommendation. Sales transactions update on-hand stock atomically and become demand observations. Purchase order receiving also updates inventory and retains a movement history.
+
+Tools:
+Python, Flask, SQLite, HTML, CSS, JavaScript, Chart.js.
+
+Expected Deliverables:
+Working application, source code, database schema and upgrade path, project report, test checklist, and presentation. Forecast outputs are estimates and must be evaluated against real transactions before business use.

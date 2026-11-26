@@ -1,0 +1,25 @@
+PROJECT TITLE: Smart Inventory and Demand Management System
+
+ABSTRACT
+Inventory management is an important operational activity for retail and small businesses. Maintaining excessive stock increases carrying cost, while insufficient stock can cause lost sales and customer dissatisfaction. Stockwise is a local web application that organizes product and supplier records, tracks stock movements, records sales, identifies low-stock items, and estimates future demand from historical sales. A bundled, attributed sample from the UCI Online Retail dataset supports the demonstration; imported stock is explicitly unknown until the operator records an opening count.
+
+The system provides a dashboard showing inventory value, sales on the latest data date, stock alerts, and best-selling products. Product and supplier details are stored in SQLite. Sales transactions automatically reduce available stock, while receipts, issues, and purchase order receiving are added to an inventory movement ledger. The forecasting module trains a per-product ridge regression on lagged demand, rolling averages, weekday, and annual seasonality. A chronological holdout compares it with a recent-mean baseline, with a weighted moving-average fallback when history is limited or ML accuracy is worse. Estimated demand and supplier lead time are used to suggest a replenishment quantity.
+
+The application uses Python and Flask for server-side logic, SQLite for persistence, HTML/CSS and Jinja templates for the interface, and Chart.js for analytics. The project demonstrates full-stack development, relational database operations, transaction handling, inventory business rules, machine-learning time-series forecasting, and decision-support reporting.
+
+OBJECTIVES
+1. Maintain a centralized product and supplier catalog.
+2. Track inventory receipts, issues, sales, and purchase orders.
+3. Alert users when stock reaches its reorder threshold.
+4. Estimate near-term demand from recent sales history.
+5. Calculate suggested reorder quantities using lead time and safety stock.
+6. Present sales and inventory information through dashboards, reports, and a JSON endpoint.
+
+SCOPE
+The application is designed as a local single-user prototype for academic demonstration and small retail workflows. It includes a real historical retail transaction sample and local deployment. The sample contains no current stock, supplier, or purchase-cost records. The forecast trains a per-product ridge regression on demand lags, rolling averages, weekday, and annual seasonality, then checks its error on a chronological holdout. It falls back to a weighted moving average when history is limited or the ML model performs worse. Its output must be evaluated against recent business demand before operational use.
+
+TECHNOLOGY STACK
+Python 3.10+, Flask, SQLite, HTML5, CSS3, Jinja2, Chart.js.
+
+EXPECTED OUTCOME
+A locally runnable inventory application demonstrating product and supplier management, sales, stock accounting, purchase receiving, demand estimation, reorder suggestions, reports, and data export.
