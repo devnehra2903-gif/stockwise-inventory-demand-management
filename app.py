@@ -15,13 +15,15 @@ from flask import (Flask, abort, flash, jsonify, make_response, redirect,
                    render_template, request, session, url_for)
 
 BASE = Path(__file__).resolve().parent
-DB = Path(os.environ.get("STOCKWISE_DB", BASE / "inventory.db"))
+ON_VERCEL = os.environ.get("VERCEL") == "1"
+DEFAULT_DB = Path("/tmp/inventory.db") if ON_VERCEL else BASE / "inventory.db"
+DB = Path(os.environ.get("STOCKWISE_DB") or DEFAULT_DB)
 app = Flask(__name__)
 app.config.update(SECRET_KEY=os.environ.get("STOCKWISE_SECRET_KEY") or secrets.token_hex(32),
                   MAX_CONTENT_LENGTH=2 * 1024 * 1024,
                   STOCKWISE_PASSWORD=os.environ.get("STOCKWISE_PASSWORD", ""),
                   SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
-                  SESSION_COOKIE_SECURE=os.environ.get("STOCKWISE_COOKIE_SECURE", "").lower() == "true")
+                  SESSION_COOKIE_SECURE=(ON_VERCEL or os.environ.get("STOCKWISE_COOKIE_SECURE", "").lower() == "true"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS categories(id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL);
@@ -154,6 +156,13 @@ def csrf_context():
 
 @app.before_request
 def protect_forms():
+    if ON_VERCEL:
+        missing = [name for name in ("STOCKWISE_PASSWORD", "STOCKWISE_SECRET_KEY") if not os.environ.get(name)]
+        if missing:
+            message = "Set the following Vercel environment variables and redeploy: " + ", ".join(missing)
+            if request.endpoint == "health":
+                return jsonify(status="configuration_error", message=message), 503
+            return make_response(message, 503)
     if app.config["STOCKWISE_PASSWORD"] and request.endpoint not in ("login", "health", "static") and not session.get("authenticated"):
         if request.path.startswith("/api/"):
             return jsonify(error="authentication_required"), 401

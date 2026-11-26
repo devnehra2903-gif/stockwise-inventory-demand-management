@@ -53,6 +53,15 @@ No API keys or paid services are required. The dataset is bundled locally. The s
 
 This is a single-user application. It does not include role permissions, multi-location stock, tax/accounting integration, returns, or partial purchase receipts. For hosting, the repository includes a `Procfile` that starts the app with Waitress. Configure `STOCKWISE_PASSWORD` to enable the sign-in page, set `STOCKWISE_SECRET_KEY` to a long random secret, set `STOCKWISE_COOKIE_SECURE=true` when served over HTTPS, and point `STOCKWISE_DB` to a persistent writable disk path. Without a persistent disk, SQLite data can be lost when the hosting service restarts or redeploys. Do not expose the app publicly without setting these values. The JavaScript charts load from a CDN, so charts need an internet connection.
 
+### Deploying this Flask app on Vercel
+
+Vercel detects the root-level `app.py` Flask application automatically. On Vercel, the app uses `/tmp/inventory.db` because the deployment filesystem is read-only. Set these two variables in **Vercel → Project → Settings → Environment Variables**, then redeploy:
+
+- `STOCKWISE_PASSWORD`: a strong password for the app sign-in page.
+- `STOCKWISE_SECRET_KEY`: a long, random secret used to sign login sessions.
+
+The app will show a configuration error until both are set. Vercel `/tmp` is temporary and each serverless instance can have a separate database. This makes the demo start, but it is not durable storage for real inventory: changes may disappear or differ between instances. For real use, move the database layer to a managed persistent database or host the app on a service with a persistent disk.
+
 ## Project structure
 
 ```text
