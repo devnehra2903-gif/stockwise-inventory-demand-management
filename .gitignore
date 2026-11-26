@@ -22,3 +22,6 @@ inventory.db-*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Uncompressed working copy; the repository carries the gzip file
+/data/uci_online_retail_sample.csv

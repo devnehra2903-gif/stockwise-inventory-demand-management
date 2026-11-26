@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import io
 import math
 import os
@@ -99,11 +100,17 @@ def init_db():
 
 def import_real_demo(con):
     """Load the bundled, attributed real transaction subset; no network access is used."""
-    data_file = BASE / "data" / "uci_online_retail_sample.csv"
+    compressed_file = BASE / "data" / "uci_online_retail_sample.csv.gz"
+    csv_file = BASE / "data" / "uci_online_retail_sample.csv"
+    data_file = compressed_file if compressed_file.exists() else csv_file
     if not data_file.exists():
         return
+    def open_data():
+        if data_file.suffix == ".gz":
+            return gzip.open(data_file, "rt", encoding="utf-8-sig", newline="")
+        return data_file.open(encoding="utf-8-sig", newline="")
     products = {}
-    with data_file.open(encoding="utf-8-sig", newline="") as handle:
+    with open_data() as handle:
         for row in csv.DictReader(handle):
             sku = row["sku"].strip()
             if sku:
@@ -115,7 +122,7 @@ def import_real_demo(con):
                           (sku, name[:120], latest_price, latest_price, stamp))
         ids[sku] = cur.lastrowid
     batch = []
-    with data_file.open(encoding="utf-8-sig", newline="") as handle:
+    with open_data() as handle:
         for row in csv.DictReader(handle):
             sku = row["sku"].strip()
             if sku not in ids:

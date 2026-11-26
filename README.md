@@ -61,7 +61,7 @@ requirements.txt
 Procfile
 .gitignore
 run_windows.bat
-data/uci_online_retail_sample.csv
+data/uci_online_retail_sample.csv.gz
 data/README.txt
 templates/
 static/
