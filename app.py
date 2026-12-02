@@ -116,13 +116,23 @@ def import_real_demo(con):
         for row in csv.DictReader(handle):
             sku = row["sku"].strip()
             if sku:
-                products[sku] = (row["description"].strip(), float(row["unit_price_gbp"]))
+                item = products.setdefault(sku, {"name": row["description"].strip(), "price": 0.0, "units": 0})
+                item["price"] = float(row["unit_price_gbp"])
+                item["units"] += int(row["quantity"])
     stamp = datetime.now().isoformat(timespec="seconds")
     ids = {}
-    for sku, (name, latest_price) in products.items():
-        cur = con.execute("INSERT INTO products(sku,name,unit_price,unit_cost,sale_price,stock,reorder_level,lead_time_days,created_at,stock_known) VALUES(?,?,?,0,?,0,0,7,?,0)",
-                          (sku, name[:120], latest_price, latest_price, stamp))
+    for index, (sku, item) in enumerate(sorted(products.items())):
+        # Illustrative opening balances are scaled down from the source retailer's sales volume.
+        stock = max(10, min(300, round(item["units"] * 0.002)))
+        reorder = max(4, round(stock * 0.3))
+        lead = 5 + sum(ord(char) for char in sku) % 8
+        if index % 9 == 0:
+            stock = max(2, reorder // 2)  # Seed a few low-stock examples for the dashboard.
+        cur = con.execute("INSERT INTO products(sku,name,unit_price,unit_cost,sale_price,stock,reorder_level,lead_time_days,created_at,stock_known) VALUES(?,?,?,0,?,?,?,?,?,1)",
+                          (sku, item["name"][:120], item["price"], item["price"], stock, reorder, lead, stamp))
         ids[sku] = cur.lastrowid
+        con.execute("INSERT INTO stock_movements(product_id,movement_type,quantity,note,created_at) VALUES(?,?,?,?,?)",
+                    (cur.lastrowid, "IN", stock, "Illustrative opening stock", stamp))
     batch = []
     with open_data() as handle:
         for row in csv.DictReader(handle):
