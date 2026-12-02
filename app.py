@@ -79,7 +79,7 @@ def init_db():
     sales_cols = {r["name"] for r in con.execute("PRAGMA table_info(sales)")}
     if "reference" not in sales_cols:
         con.execute("ALTER TABLE sales ADD COLUMN reference TEXT NOT NULL DEFAULT ''")
-    con.execute("UPDATE products SET unit_cost=unit_price WHERE unit_cost=0 AND unit_price>0")
+    con.execute("UPDATE products SET unit_cost=ROUND(unit_price*0.6,2) WHERE unit_cost=0 AND unit_price>0")
     con.execute("UPDATE products SET sale_price=unit_price WHERE sale_price=0 AND unit_price>0")
     con.execute("UPDATE products SET created_at=? WHERE created_at=''", (datetime.now().isoformat(timespec="seconds"),))
     # Replace the untouched starter catalog shipped by the earlier version.
@@ -128,8 +128,8 @@ def import_real_demo(con):
         lead = 5 + sum(ord(char) for char in sku) % 8
         if index % 9 == 0:
             stock = max(2, reorder // 2)  # Seed a few low-stock examples for the dashboard.
-        cur = con.execute("INSERT INTO products(sku,name,unit_price,unit_cost,sale_price,stock,reorder_level,lead_time_days,created_at,stock_known) VALUES(?,?,?,0,?,?,?,?,?,1)",
-                          (sku, item["name"][:120], item["price"], item["price"], stock, reorder, lead, stamp))
+        cur = con.execute("INSERT INTO products(sku,name,unit_price,unit_cost,sale_price,stock,reorder_level,lead_time_days,created_at,stock_known) VALUES(?,?,?,?,?,?,?,?,?,1)",
+                          (sku, item["name"][:120], item["price"], round(item["price"] * 0.6, 2), item["price"], stock, reorder, lead, stamp))
         ids[sku] = cur.lastrowid
         con.execute("INSERT INTO stock_movements(product_id,movement_type,quantity,note,created_at) VALUES(?,?,?,?,?)",
                     (cur.lastrowid, "IN", stock, "Illustrative opening stock", stamp))
